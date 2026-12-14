@@ -408,6 +408,7 @@ const CONFIG = {
   orderEmail: 'katandcrumbbakingco@gmail.com',                           // where order requests go
   endpoint: 'https://api.web3forms.com/submit',                          // Web3Forms emails each request to the address above
   accessKey: '920cf27a-cd61-4e74-a32e-286b6ebc83ca',                     // public form key from the Web3Forms dashboard
+  backupEndpoint: 'https://formsubmit.co/ajax/katandcrumbbakingco@gmail.com', // second service, sent at the same time in case the first fails ('' turns it off)
   leadDays: 7
 };
 const TIERS = [{label:'Single',n:1},{label:'Half dozen',n:6},{label:'Dozen',n:12},{label:'Two dozen',n:24}];
@@ -635,9 +636,9 @@ function renderReceipt(){
 }
 $('#receipt').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) setStep(+b.dataset.step, -1); });
 
-function summaryText(){
+function summaryText(ref){
   const T = totals(), v = id => $('#'+id).value.trim(), L = [];
-  L.push('NEW ORDER REQUEST', '', 'COOKIES');
+  L.push('NEW ORDER REQUEST' + (ref ? ' ' + ref : ''), '', 'COOKIES');
   for (const x of T.cats) for (const it of x.c.items) if (cart[it.id]) L.push(`  ${cart[it.id]} x ${it.name} @ ${money(x.each)} = ${money(cart[it.id]*x.each)}`);
   L.push(`  ${T.count} cookies, estimated total ${money(T.total)}${T.save>0 ? ' (bundle savings '+money(T.save)+')' : ''}`, '', 'DETAILS', `  Needed: ${niceDate(v('date'))}`, `  ${v('method')}${v('method')!=='Pickup' ? ': '+v('address') : ''}`);
   if (v('occasion')) L.push('  Occasion: '+v('occasion'));
@@ -647,7 +648,8 @@ function summaryText(){
 let sending = false;
 async function send(){
   if (sending) return; sending = true;
-  const btn = $('#next'), text = summaryText(), T = totals(), v = id => $('#'+id).value.trim(), first = v('name').split(' ')[0];
+  const d = new Date(), ref = `KC-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;
+  const btn = $('#next'), text = summaryText(ref), T = totals(), v = id => $('#'+id).value.trim(), first = v('name').split(' ')[0];
   btn.disabled = true; btn.firstChild.textContent = 'Sending…';
   const t0 = performance.now(); $('#bake').hidden = false;
   let state = 'preview';
@@ -655,10 +657,9 @@ async function send(){
   else if (CONFIG.endpoint && !PREVIEW){
     const items = [];
     for (const x of T.cats) for (const it of x.c.items) if (cart[it.id]) items.push(`${cart[it.id]} x ${it.name} (${money(x.each)} each)`);
+    const subject = `Cookie order ${ref}: ${v('name')}, ${T.count} cookie${T.count>1?'s':''} for ${niceDate(v('date'))}`;
     const body = {
-      access_key: CONFIG.accessKey,
-      subject: `Cookie order request: ${v('name')}, ${T.count} cookie${T.count>1?'s':''} for ${niceDate(v('date'))}`,
-      from_name: 'Kat & Crumb order form',
+      'Request number': ref,
       'Name': v('name'), 'Phone': v('phone'), 'email': v('email'), 'Best way to reach': v('reach'),
       'Cookies': items.join('; '), 'Total cookies': String(T.count), 'Estimated total': money(T.total),
       'Date needed': niceDate(v('date')), 'Pickup or delivery': v('method')
@@ -666,20 +667,21 @@ async function send(){
     if (v('method') !== 'Pickup') body['Delivery address'] = v('address');
     if (v('occasion')) body['Occasion'] = v('occasion');
     body['Special requests'] = v('notes') || 'None';
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-    try {
-      const r = await fetch(CONFIG.endpoint, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(body), signal: ctl.signal});
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw 0;
-      state = 'sent';
-    } catch(e) { state = 'failed'; }
-    clearTimeout(timer);
+    // Both services get the request at once. The customer sees success as soon as either accepts it.
+    const post = (url, data, ms) => { const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), ms);
+      return fetch(url, {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(data), signal: ctl.signal, keepalive: true})
+        .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || String(j.success) !== 'true') throw 0; return true; })
+        .finally(() => clearTimeout(timer)); };
+    const tries = [post(CONFIG.endpoint, {access_key: CONFIG.accessKey, subject, from_name: 'Kat & Crumb order form', ...body}, 20000)];
+    if (CONFIG.backupEndpoint) tries.push(post(CONFIG.backupEndpoint, {_subject: subject, _template: 'table', _captcha: 'false', ...body}, 45000));
+    tries.forEach(p => p.catch(() => {}));
+    try { await Promise.any(tries); state = 'sent'; } catch(e) { state = 'failed'; }
   } else await new Promise(r => setTimeout(r, 700));
   const rest = (reduce ? 300 : 1900) - (performance.now() - t0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
   sending = false; btn.disabled = false; btn.firstChild.textContent = BTN[3];
   $('#summaryText').textContent = text;
   $('#sentTitle').textContent = state==='sent' ? `Thank you, ${first}!` : state==='failed' ? "That didn't send" : 'Looks delicious!';
-  $('#sentMsg').textContent = state==='sent' ? 'Your request is on its way to Kat. She will reach out soon to confirm.'
+  $('#sentMsg').textContent = state==='sent' ? `Your request is on its way to Kat. She will reach out soon to confirm. Your request number is ${ref}.`
     : state==='failed' ? 'Your order is saved below. Copy it and send it to Kat by email so she still gets it.' : 'This is what your customers see after they send a request.';
   const note = $('#demoNote'); note.hidden = state==='sent';
   if (state==='preview') note.textContent = `Preview mode: nothing was emailed. On the live site this request goes to ${CONFIG.orderEmail}.`;
