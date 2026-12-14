@@ -406,7 +406,8 @@ pre{white-space:pre-wrap; overflow-wrap:anywhere; font:500 .84rem/1.5 ui-monospa
 /* ============ EDIT ME ============ */
 const CONFIG = {
   orderEmail: 'katandcrumbbakingco@gmail.com',                           // where order requests go
-  endpoint: 'https://formsubmit.co/ajax/katandcrumbbakingco@gmail.com',  // email relay. Swap for another form service if you change provider.
+  endpoint: 'https://api.web3forms.com/submit',                          // Web3Forms emails each request to the address above
+  accessKey: '920cf27a-cd61-4e74-a32e-286b6ebc83ca',                     // public form key from the Web3Forms dashboard
   leadDays: 7
 };
 const TIERS = [{label:'Single',n:1},{label:'Half dozen',n:6},{label:'Dozen',n:12},{label:'Two dozen',n:24}];
@@ -655,8 +656,9 @@ async function send(){
     const items = [];
     for (const x of T.cats) for (const it of x.c.items) if (cart[it.id]) items.push(`${cart[it.id]} x ${it.name} (${money(x.each)} each)`);
     const body = {
-      _subject: `Cookie order request: ${v('name')}, ${T.count} cookie${T.count>1?'s':''} for ${niceDate(v('date'))}`,
-      _template: 'table', _captcha: 'false',
+      access_key: CONFIG.accessKey,
+      subject: `Cookie order request: ${v('name')}, ${T.count} cookie${T.count>1?'s':''} for ${niceDate(v('date'))}`,
+      from_name: 'Kat & Crumb order form',
       'Name': v('name'), 'Phone': v('phone'), 'email': v('email'), 'Best way to reach': v('reach'),
       'Cookies': items.join('; '), 'Total cookies': String(T.count), 'Estimated total': money(T.total),
       'Date needed': niceDate(v('date')), 'Pickup or delivery': v('method')
