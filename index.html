@@ -10,7 +10,12 @@
 <meta name="theme-color" content="#fde4eb">
 <meta property="og:title" content="Kat &amp; Crumb Baking Co.">
 <meta property="og:description" content="Homemade Goodness, One Treat at a Time. See the menu and request an order.">
-<meta property="og:image" content="logo.webp">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bgraca1227.github.io/kat-and-crumb/">
+<meta property="og:image" content="https://bgraca1227.github.io/kat-and-crumb/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lobster&family=Lora:ital,wght@0,500;0,600;0,700;1,600&display=swap">
@@ -80,9 +85,10 @@ h1,h2,h3{font-family:var(--display); font-weight:400; line-height:1.1; margin:0;
 /* home */
 #home{justify-content:center; align-items:center; text-align:center; gap:22px; padding-block:28px 36px}
 .logo-wrap{position:relative; width:min(76vw,330px); aspect-ratio:1; perspective:900px}
-.logo-tilt{width:100%; height:100%; transition:transform .25s ease-out; transform-style:preserve-3d}
+.logo-tilt{position:relative; z-index:1; cursor:pointer; view-transition-name:brand; width:100%; height:100%; transition:transform .25s ease-out; transform-style:preserve-3d}
 .logo{width:100%; height:100%; display:block; border-radius:50%; clip-path:circle(49.3%); filter:drop-shadow(0 18px 22px rgba(185,58,94,.35));
-  animation:pop 1s var(--spring) both, bob 5s ease-in-out 1s infinite}
+  animation:bob 5s ease-in-out infinite}
+.first .logo{animation:pop 1s var(--spring) both, bob 5s ease-in-out 1s infinite}
 @keyframes pop{from{opacity:0; transform:scale(.4) rotate(-14deg)}}
 @keyframes bob{50%{transform:translateY(-9px) rotate(1.2deg)}}
 .star{position:absolute; left:50%; top:50%; width:22px; aspect-ratio:1; background:var(--gold);
@@ -103,7 +109,7 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
   box-shadow:0 3px 0 var(--rose-deep); transition:transform .15s var(--spring)}
 .back:active{transform:translateY(3px) scale(.94); box-shadow:none}
 .top h2{font-size:1.45rem; flex:1; min-width:0}
-.top img{width:40px; height:40px; border-radius:50%; clip-path:circle(49.3%); flex:none}
+.top img{view-transition-name:brand; width:40px; height:40px; border-radius:50%; clip-path:circle(49.3%); flex:none}
 
 /* panels */
 .panel{position:relative; background:var(--cream); border-radius:28px; padding:22px 18px; box-shadow:0 18px 30px -18px rgba(74,35,24,.45), 0 0 0 3px var(--pink)}
@@ -235,7 +241,9 @@ body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-in
 #sent{align-items:center; text-align:center; justify-content:center; gap:20px; padding-bottom:36px}
 .seal{width:132px; aspect-ratio:1; border-radius:47% 53% 50% 50%/52% 48% 52% 48%; display:grid; place-items:center;
   background:radial-gradient(circle at 35% 30%,#f58aa6,var(--rose) 55%,var(--rose-deep)); box-shadow:inset 0 0 0 9px rgba(255,255,255,.14), inset 0 -8px 14px rgba(120,20,50,.4), 0 14px 22px -8px rgba(185,58,94,.7)}
+.seal{view-transition-name:seal}
 .enter .seal{animation:stamp .8s .15s cubic-bezier(.3,1.5,.5,1) both}
+.vt .enter .seal{animation:none}
 @keyframes stamp{0%{opacity:0; transform:scale(3) rotate(-30deg)}60%{opacity:1; transform:scale(.88) rotate(4deg)}}
 .seal .cookie{width:64px}
 #sent h1{font-size:clamp(2.2rem,9vw,2.9rem)}
@@ -246,6 +254,52 @@ summary{cursor:pointer; font-weight:700; padding:6px 0}
 pre{white-space:pre-wrap; overflow-wrap:anywhere; font:500 .84rem/1.5 ui-monospace,Menlo,Consolas,monospace; background:#fffdf8; border-radius:14px; padding:14px; margin:8px 0 0; user-select:all; box-shadow:inset 0 0 0 2px var(--pink)}
 .stack{display:flex; flex-direction:column; gap:14px; width:min(100%,340px)}
 
+/* page-to-page morphs */
+::view-transition-old(root){animation:vtout .22s ease both}
+::view-transition-new(root){animation:vtin .38s ease both}
+@keyframes vtout{to{opacity:0; transform:scale(.985)}}
+@keyframes vtin{from{opacity:0}}
+::view-transition-group(brand),::view-transition-group(seal){animation-duration:.6s; animation-timing-function:cubic-bezier(.3,1.25,.4,1)}
+
+/* home: orbiting cookies and word-by-word tagline */
+.orbit{--R:calc(min(76vw,330px)*.55); --T:3.8s; --s:34px; position:absolute; left:50%; top:60%; width:0; height:0; pointer-events:none;
+  animation:orbX var(--T) cubic-bezier(.37,0,.63,1) infinite alternate, orbZ var(--T) cubic-bezier(.37,0,.63,1) calc(var(--T)/-2) infinite alternate}
+.orbit.b{--T:5.1s; --s:26px; --R:calc(min(76vw,330px)*.6); animation-direction:alternate-reverse,alternate}
+.orbit .cookie{position:absolute; width:var(--s); left:calc(var(--s)/-2); top:calc(var(--s)/-2);
+  animation:orbY var(--T) cubic-bezier(.37,0,.63,1) calc(var(--T)/-2) infinite alternate}
+@keyframes orbX{from{transform:translateX(calc(var(--R)*-1))}to{transform:translateX(var(--R))}}
+@keyframes orbY{from{transform:translateY(calc(var(--R)*-.7)) scale(.55) rotate(0deg)}to{transform:translateY(calc(var(--R)*.7)) scale(1.1) rotate(220deg)}}
+@keyframes orbZ{from{z-index:-2}to{z-index:4}}
+.tagline span{display:inline-block; white-space:pre}
+.first .tagline span{animation:word .7s var(--spring) both; animation-delay:calc(.55s + var(--w)*90ms)}
+@keyframes word{from{opacity:0; transform:translateY(16px) rotate(-9deg) scale(.8)}}
+
+/* menu: take a bite */
+.flavors .cookie{cursor:pointer; transition:transform .3s var(--spring), opacity .2s}
+.flavors .cookie::before{content:""; position:absolute; inset:-8px; z-index:1; pointer-events:none; border-radius:50%}
+.flavors .cookie[data-b="1"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%)}
+.flavors .cookie[data-b="2"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,var(--cream) 0 19%,transparent 20%)}
+.flavors .cookie[data-b="3"]::before{background:radial-gradient(circle at 80% 20%,var(--cream) 0 17%,transparent 18%),radial-gradient(circle at 20% 76%,var(--cream) 0 19%,transparent 20%),radial-gradient(circle at 26% 16%,var(--cream) 0 20%,transparent 21%)}
+.flavors .cookie[data-b="4"]{transform:scale(0) rotate(90deg); opacity:0}
+
+/* review: the receipt prints */
+.enter .receipt{animation:print 1s .2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0); transform:translateY(-16px)}to{clip-path:inset(0 0 0 0)}}
+.enter .receipt>*{animation:ink .45s both; animation-delay:calc(.35s + var(--k,0)*55ms)}
+@keyframes ink{from{opacity:0; transform:translateY(-8px)}}
+
+/* sending: the request bakes */
+.bake{position:fixed; inset:0; z-index:30; display:grid; place-items:center; align-content:center; gap:22px; text-align:center;
+  background:color-mix(in srgb,var(--gingham) 84%,transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); animation:vtin .3s both}
+.bake p{font-family:var(--display); font-size:1.8rem; color:var(--rose-deep); margin:0}
+.oven{position:relative; width:180px; aspect-ratio:1; display:grid; place-items:center}
+.oven::before{content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(255,176,64,.8),rgba(255,128,96,.3) 55%,transparent 71%); animation:heat .9s ease-in-out infinite alternate}
+.oven::after{content:""; position:absolute; inset:8px; border-radius:50%; border:4px dashed var(--rose); animation:spin 7s linear infinite}
+@keyframes heat{from{transform:scale(.86); opacity:.65}to{transform:scale(1.06); opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bakeCookie{width:96px; view-transition-name:seal; animation:bakeit 1.7s cubic-bezier(.3,.7,.3,1) both}
+@keyframes bakeit{0%{transform:scale(.3); filter:brightness(1.4) saturate(.4)}55%{transform:scale(.82); filter:brightness(1.2) saturate(.7)}82%{transform:scale(1.1); filter:none}100%{transform:scale(1); filter:none}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important}
   #fx{display:none}
@@ -253,17 +307,19 @@ pre{white-space:pre-wrap; overflow-wrap:anywhere; font:500 .84rem/1.5 ui-monospa
 </style>
 </head>
 <body>
+<noscript><p style="position:relative;z-index:3;margin:24px auto;max-width:30em;text-align:center">This site needs JavaScript to show the menu and take orders. To order, email katandcrumbbakingco@gmail.com.</p></noscript>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="app">
 
   <!-- HOME -->
-  <main class="view enter" id="home">
+  <main class="view enter first" id="home">
     <div class="logo-wrap" style="--i:0">
       <div class="logo-tilt" id="tilt"><img class="logo" src="logo.webp" alt="Kat & Crumb Baking Co. logo: a smiling baker with wavy golden hair and a pink apron, with cookies and a whisk"></div>
+      <div class="orbit"><div class="cookie"></div></div><div class="orbit b"><div class="cookie swirl" style="--d:#ecc995;--c:#ecc995"></div></div>
       <i class="star" style="--a:-48deg;--n:0"></i><i class="star" style="--a:38deg;--n:1;--s:.7"></i><i class="star" style="--a:112deg;--n:2;--s:.8"></i>
       <i class="star" style="--a:-118deg;--n:3;--s:.6"></i><i class="star" style="--a:176deg;--n:4;--s:.9"></i>
     </div>
-    <p class="tagline" style="--i:2">Homemade Goodness, One Treat at a Time</p>
+    <p class="tagline" id="tagline" style="--i:2">Homemade Goodness, One Treat at a Time</p>
     <div class="home-actions" style="--i:3">
       <button class="btn btn-primary" data-go="order" id="goOrder">Request an order</button>
       <button class="btn btn-ghost" data-go="menu" id="goMenu">See the menu</button>
@@ -338,6 +394,8 @@ pre{white-space:pre-wrap; overflow-wrap:anywhere; font:500 .84rem/1.5 ui-monospa
     </div>
   </main>
 </div>
+
+<div class="bake" id="bake" hidden role="status"><div class="oven"><div class="cookie" id="bakeCookie"></div></div><p>Baking your request…</p></div>
 
 <div class="bar" id="bar"><div class="bar-in" id="barIn">
   <div class="sum" aria-live="polite"><b><span id="barTotal">$0.00</span><s id="barWas"></s></b><span id="barCount">No cookies yet</span></div>
@@ -468,7 +526,7 @@ $('#step0').addEventListener('click', e => {
   const id = b.dataset.id, add = +b.dataset.add, it = ALL.find(x => x.id===id);
   cart[id] = Math.max(0, Math.min(240, (cart[id]||0) + add));
   if (!cart[id]) delete cart[id];
-  if (add>0) fly($('#row-'+id+' .cookie'), it);
+  if (add>0){ fly($('#row-'+id+' .cookie'), it); if (!reduce) $('#row-'+id+' .cookie').animate([{transform:'scale(1)'},{transform:'scale(1.28) rotate(-14deg)'},{transform:'scale(.94) rotate(6deg)'},{transform:'scale(1)'}],{duration:420, easing:'ease-out'}); }
   navigator.vibrate && navigator.vibrate(8);
   renderCart(true);
 });
@@ -481,16 +539,34 @@ function animateIn(el, dir=0){
   $$(':scope > :not(.flat), :scope > .flat > *', el).forEach((c,i) => c.style.setProperty('--i', Math.min(i,7)));
   el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter');
 }
+const STEP_HASH = ['order','details','contact','review'];
+let maxStep = 0;
+const VT = !reduce && !!document.startViewTransition;
+if (VT) document.documentElement.classList.add('vt');
+function setHash(h){ if ((location.hash.slice(1) || 'home') !== h) { try { location.hash = h; } catch(e) {} } }
 function show(v, dir=0){
-  view = v;
-  $$('.view').forEach(el => el.hidden = el.id !== v);
-  animateIn($('#'+v), dir);
-  $('#bar').classList.toggle('show', v==='order');
-  window.scrollTo(0,0);
-  if (v !== 'sent' && location.hash.slice(1) !== v) { try { history.replaceState(null,'','#'+v); } catch(e) { location.hash = v; } }
+  const from = view; view = v;
+  const swap = () => {
+    $('#bake').hidden = true;
+    if (from === 'home' && v !== 'home') $('#home').classList.remove('first');
+    $$('.view').forEach(el => el.hidden = el.id !== v);
+    animateIn($('#'+v), dir);
+    $('#bar').classList.toggle('show', v==='order');
+    window.scrollTo(0,0);
+  };
+  if (VT && from !== v) document.startViewTransition(swap); else swap();
+  if (v === 'home' || v === 'menu') setHash(v); else if (v === 'order') setHash(STEP_HASH[step]);
+}
+function route(){
+  const h = location.hash.slice(1) || 'home', si = STEP_HASH.indexOf(h);
+  if (si >= 0){
+    const t = Math.min(si, maxStep);
+    if (view === 'order'){ if (t !== step) setStep(t, t < step ? -1 : 1); else setHash(STEP_HASH[t]); }
+    else { setStep(t, 0); show('order', 1); }
+  } else if ((h === 'menu' || h === 'home') && view !== h) show(h, h === 'home' ? -1 : 1);
 }
 function setStep(n, dir){
-  step = n;
+  step = n; maxStep = Math.max(maxStep, n);
   $('#step0').hidden = n!==0;
   [1,2,3].forEach(i => $('#step'+i).hidden = i!==n);
   $('#orderTitle').textContent = TITLES[n]; $('#next').firstChild.textContent = BTN[n];
@@ -498,6 +574,7 @@ function setStep(n, dir){
   $$('#progress span').forEach((s,i) => s.classList.toggle('on', i<=n));
   if (n===3) renderReceipt();
   animateIn($('#order'), dir); window.scrollTo(0,0);
+  if (view === 'order') setHash(STEP_HASH[n]);
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (!g) return;
@@ -505,7 +582,7 @@ document.addEventListener('click', e => {
   show(g.dataset.go, g.dataset.go==='home' ? -1 : 1);
 });
 $('#orderBack').onclick = () => step===0 ? show('home',-1) : setStep(step-1,-1);
-addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['home','menu','order'].includes(h) && h!==view){ if(h==='order') setStep(0,0); show(h); } });
+addEventListener('hashchange', route);
 
 /* ---------- validation ---------- */
 function bad(id, msg){ const f = $('#f-'+id); f.classList.remove('bad'); void f.offsetWidth; f.classList.toggle('bad', !!msg); $('.err', f).textContent = msg||''; return !msg; }
@@ -553,6 +630,7 @@ function renderReceipt(){
   h += `<h4>Contact <button class="edit" data-step="2" id="edit2">Edit</button></h4>
     <div class="line"><span>${v('name')}</span><span>${v('phone')}</span></div><div class="line"><span>${v('email')}</span><span>${v('reach')}</span></div>`;
   $('#receipt').innerHTML = h;
+  [...$('#receipt').children].forEach((el,i) => el.style.setProperty('--k', i));
 }
 $('#receipt').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) setStep(+b.dataset.step, -1); });
 
@@ -570,6 +648,7 @@ async function send(){
   if (sending) return; sending = true;
   const btn = $('#next'), text = summaryText(), T = totals(), v = id => $('#'+id).value.trim(), first = v('name').split(' ')[0];
   btn.disabled = true; btn.firstChild.textContent = 'Sending…';
+  const t0 = performance.now(); $('#bake').hidden = false;
   let state = 'preview';
   if ($('#hp').value) state = 'sent';                       // spam bots fill the hidden field; drop quietly
   else if (CONFIG.endpoint && !PREVIEW){
@@ -594,6 +673,7 @@ async function send(){
     } catch(e) { state = 'failed'; }
     clearTimeout(timer);
   } else await new Promise(r => setTimeout(r, 700));
+  const rest = (reduce ? 300 : 1900) - (performance.now() - t0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
   sending = false; btn.disabled = false; btn.firstChild.textContent = BTN[3];
   $('#summaryText').textContent = text;
   $('#sentTitle').textContent = state==='sent' ? `Thank you, ${first}!` : state==='failed' ? "That didn't send" : 'Looks delicious!';
@@ -604,7 +684,7 @@ async function send(){
   if (state==='failed') note.innerHTML = `Email your order to <a href="mailto:${CONFIG.orderEmail}?subject=${encodeURIComponent('Cookie order request')}&body=${encodeURIComponent(text)}">${CONFIG.orderEmail}</a>`;
   $('#sent details').open = state==='failed';
   $('#sent .seal').hidden = state==='failed';
-  if (state==='sent'){ cart = {}; renderCart(); }
+  if (state==='sent'){ cart = {}; renderCart(); maxStep = 0; }
   show('sent', 1);
   if (state!=='failed') setTimeout(() => burst(innerWidth/2, innerHeight*.3, 90), 420);
 }
@@ -637,8 +717,9 @@ function size(){ const d = Math.min(devicePixelRatio||1, 2); W = innerWidth; H =
 function spawn(any){ return {x:Math.random()*W, y: any ? Math.random()*H : H+20, r:5+Math.random()*9, v:.18+Math.random()*.4, sw:Math.random()*6.28, k:Math.random()<.55?'h':'s', a:.25+Math.random()*.4, col:Math.random()<.5?'#e0557b':'#eaa935'}; }
 function heart(x,y,r){ cx.beginPath(); cx.moveTo(x,y+r*.9); cx.bezierCurveTo(x-r*1.6,y-r*.3,x-r*.7,y-r*1.4,x,y-r*.45); cx.bezierCurveTo(x+r*.7,y-r*1.4,x+r*1.6,y-r*.3,x,y+r*.9); cx.fill(); }
 function star(x,y,r){ cx.beginPath(); for(let i=0;i<8;i++){ const q = i%2? r*.32 : r, t = i*Math.PI/4; cx.lineTo(x+Math.sin(t)*q, y-Math.cos(t)*q); } cx.fill(); }
-function burst(x,y,n){ if (reduce) return; for (let i=0;i<n;i++){ const t = Math.random()*6.28, s = 3+Math.random()*9;
-  conf.push({x,y,vx:Math.cos(t)*s,vy:Math.sin(t)*s-5,r:4+Math.random()*6,rot:Math.random()*6,vr:(Math.random()-.5)*.4,k:'hsb'[i%3],col:COLORS[i%COLORS.length],life:1}); } }
+function burst(x,y,n,o={}){ if (reduce) return; const cols = o.cols||COLORS, kinds = o.kinds||'hsb', p = o.power||1, z = o.size||1;
+  for (let i=0;i<n;i++){ const t = Math.random()*6.28, v = (3+Math.random()*9)*p;
+  conf.push({x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v-5*p,r:(4+Math.random()*6)*z,rot:Math.random()*6,vr:(Math.random()-.5)*.4,k:kinds[i%kinds.length],col:cols[i%cols.length],life:o.life||1}); } }
 function frame(t){
   cx.clearRect(0,0,W,H);
   for (const p of parts){ p.y -= p.v; p.x += Math.sin(t/1400+p.sw)*.3; if (p.y < -20) Object.assign(p, spawn());
@@ -646,17 +727,46 @@ function frame(t){
   conf = conf.filter(c => c.life>0 && c.y<H+40);
   for (const c of conf){ c.vy += .28; c.vx *= .985; c.x += c.vx; c.y += c.vy; c.rot += c.vr; c.life -= .006;
     cx.globalAlpha = Math.min(1,c.life*2); cx.fillStyle = c.col; cx.save(); cx.translate(c.x,c.y); cx.rotate(c.rot);
-    c.k==='h' ? heart(0,0,c.r) : c.k==='s' ? star(0,0,c.r) : cx.fillRect(-c.r,-c.r/3,c.r*2,c.r/1.5); cx.restore(); }
+    c.k==='h' ? heart(0,0,c.r) : c.k==='s' ? star(0,0,c.r) : c.k==='c' ? (cx.beginPath(), cx.arc(0,0,c.r*.6,0,6.29), cx.fill()) : cx.fillRect(-c.r,-c.r/3,c.r*2,c.r/1.5); cx.restore(); }
   cx.globalAlpha = 1;
   if (!document.hidden) requestAnimationFrame(frame);
 }
 if (!reduce){ size(); addEventListener('resize', size); parts = Array.from({length:26}, () => spawn(true)); requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) requestAnimationFrame(frame); }); }
 
+/* ---------- extra delight ---------- */
+// tagline arrives word by word
+(function(){ const t = $('#tagline'), words = t.textContent.trim().split(' '); t.textContent = '';
+  words.forEach((w,i) => { const sp = document.createElement('span'); sp.textContent = w + (i < words.length-1 ? ' ' : ''); sp.style.setProperty('--w', i); t.appendChild(sp); }); })();
+// tap the logo: it squishes and throws hearts
+$('#tilt').addEventListener('click', () => {
+  const r = $('#tilt').getBoundingClientRect();
+  if (!reduce) $('.logo').animate([{scale:'1'},{scale:'.9 1.08'},{scale:'1.08 .94'},{scale:'1'}],{duration:520, easing:'ease-out'});
+  burst(r.left+r.width/2, r.top+r.height/2, 34, {kinds:'hhs', power:1.2}); navigator.vibrate && navigator.vibrate(12);
+});
+// menu: tap a cookie to take a bite; the fourth tap finishes it and a fresh one pops back
+$('#menuBody').addEventListener('click', e => {
+  const c = e.target.closest('.flavors .cookie'); if (!c || c.dataset.b === '4') return;
+  const b = (+c.dataset.b || 0) + 1, r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+  c.dataset.b = b; navigator.vibrate && navigator.vibrate(10);
+  burst(r.left+r.width/2, r.top+r.height/2, b === 4 ? 22 : 9, {cols:[cs.getPropertyValue('--d').trim(), cs.getPropertyValue('--c').trim(), '#f3d9ad'], kinds:'c', size:.55, power:.55, life:.7});
+  if (b === 4) setTimeout(() => { delete c.dataset.b; }, 900);
+});
+// a little sparkle wherever you tap empty space
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,input,select,textarea,a,summary,pre,.cookie,#tilt,.bake')) return;
+  burst(e.clientX, e.clientY, 7, {cols:['#eaa935','#f6b3c6','#e0557b'], kinds:'sh', size:.6, power:.45, life:.6});
+});
+// phone number formats itself as it's typed
+$('#phone').addEventListener('input', e => {
+  const el = e.target; if (el.selectionStart !== el.value.length) return;
+  const d = el.value.replace(/\D/g,''); if (d.length > 10) return;
+  el.value = d.length > 6 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : d.length > 3 ? `(${d.slice(0,3)}) ${d.slice(3)}` : d;
+});
+
 /* ---------- boot ---------- */
 renderCart();
-const h0 = location.hash.slice(1);
-if (h0==='menu' || h0==='order'){ if (h0==='order') setStep(0,0); show(h0); }
+route();
 </script>
 </body>
 </html>
